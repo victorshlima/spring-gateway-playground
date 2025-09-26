@@ -1,1 +1,26 @@
+version: "3.9"
+
 services:
+  h2:
+    image: oscarfonts/h2:latest
+    container_name: h2
+    #(dev-only): -webAllowOthers e -tcpAllowOthers
+    environment:
+      - H2_OPTIONS=-tcp -tcpAllowOthers -web -webAllowOthers -ifNotExists -baseDir /opt/h2-data
+      - TZ=America/Sao_Paulo
+    ports:
+      - "9092:9092" # H2 TCP
+      - "8082:8082" # H2 Console Web
+    volumes:
+      - h2-data:/opt/h2-data
+    healthcheck:
+      test: ["CMD-SHELL", "printf '' > /dev/tcp/localhost/9092 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    labels:
+      org.springframework.boot.service-connection: "h2"
+
+volumes:
+  h2-data:
